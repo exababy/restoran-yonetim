@@ -14,6 +14,15 @@ ekranlarına anında uygulanır:
 - **Premium Koyu** – koyu zemin, çizgi ikonlar, kategori renkleri
 - **Premium Açık** – premium tasarımın açık renkli hali
 
+## Teknolojiler
+
+- **Sıfır bağımlılık**: yalnızca Node.js'in yerleşik modülleri kullanılır (`node:http`, `node:sqlite`, `node:net`);
+  `package.json` içinde bağımlılık yoktur.
+- Veritabanı: SQLite (`node:sqlite`), şema ve örnek menü ilk çalıştırmada oluşturulur.
+- Anlık senkron: Server-Sent Events (`/api/events`).
+- Arayüz: derleme gerektirmeyen düz HTML / CSS / JavaScript (`public/`).
+- Yazıcı: ağ yazıcılarına TCP üzerinden ESC/POS (varsayılan port 9100, CP857 kod sayfası).
+
 ## Kurulum (Windows kasa bilgisayarı)
 
 1. [Node.js](https://nodejs.org) **22 LTS** (22.13 veya üzeri) kurun. Başka hiçbir paket gerekmez (`npm install` gerekmez).
@@ -24,6 +33,9 @@ ekranlarına anında uygulanır:
 Varsayılan şifreler: **Yönetici 1234**, **Kasiyer 1111**, **Garson 2222** (Seçenekler › Kullanıcılar'dan değiştirin).
 
 Veriler `data/restoran.db` dosyasında (SQLite) tutulur.
+
+Windows dışında (Linux / macOS) `npm start` ile çalıştırılır; `.bat` dosyaları yalnızca Windows içindir.
+Sunucu HTTP ile yerel ağda (`0.0.0.0`) dinler; restoranın iç ağında kullanılmak üzere tasarlanmıştır.
 
 ## Ekranlar
 
@@ -74,3 +86,20 @@ npm test    # API testleri
 ```
 
 Ortam değişkenleri: `PORT` (varsayılan 3000), `DB_FILE` (varsayılan `data/restoran.db`).
+`baslat.bat` ve `kurulum.bat` 3000 portunu varsayar; portu değiştirirseniz bu dosyaları da güncelleyin.
+
+Testler sunucuyu geçici bir veritabanıyla ayrı süreçte başlatıp API'yi uçtan uca dener.
+
+```
+server/server.js    HTTP sunucusu, tüm /api yolları, oturum, SSE, SMS, yedek
+server/db.js        SQLite şeması, varsayılan ayarlar, örnek menü ve kullanıcılar
+server/printer.js   ESC/POS fiş oluşturma ve ağ yazıcısına gönderme
+public/index.html   Kasa ekranı (js/app.js, js/options.js, js/common.js)
+public/garson.html  Garson el terminali (js/garson.js)
+public/mutfak.html  Mutfak ekranı (js/mutfak.js)
+public/css/         app.css (klasik), premium.css (premium temalar), mobile.css
+test/api.test.js    node:test ile API testleri
+baslat.bat          Sunucuyu ve tarayıcıyı kiosk modunda açar
+kurulum.bat         Güvenlik duvarı kuralı + Windows açılışında otomatik başlatma
+```
+
